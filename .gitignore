@@ -1,0 +1,21 @@
+# 依赖与构建产物
+node_modules/
+dist/
+coverage/
+*.tgz
+
+# 插件安装包（按需现场打包，不入库）
+*.zip
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+tmp/
+.tmp/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

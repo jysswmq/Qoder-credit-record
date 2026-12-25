@@ -1,0 +1,14 @@
+{
+  "name": "credit-tracker",
+  "displayName": "Credit 消耗记录",
+  "version": "0.2.0",
+  "description": "记录并查看每次 Qoder 对话消耗的 Credit，提供全局看板与对话内查询。",
+  "author": {
+    "name": "jysswmq"
+  },
+  "keywords": [
+    "qoder-plugin",
+    "credit",
+    "usage"
+  ]
+}

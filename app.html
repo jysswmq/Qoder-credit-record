@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit 消耗记录</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f6f4;
+  --surface: #ffffff;
+  --surface-2: #eef1ee;
+  --text: #1e2621;
+  --muted: #58665e;
+  --line: #dbe1da;
+  --accent: #1f6a5a;
+  --accent-text: #ffffff;
+  --tint: #e2f0ea;
+  --error: #b3261e;
+  --shadow: 0 1px 2px rgba(20, 30, 25, .05);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12171c;
+  --surface: #1b2229;
+  --surface-2: #242d36;
+  --text: #e9eef3;
+  --muted: #a7b3bf;
+  --line: #33404c;
+  --accent: #7fc8b4;
+  --accent-text: #0d1a17;
+  --tint: #1f3330;
+  --error: #ffb4ab;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: clamp(18px, 4vw, 36px); display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -.3px; font-weight: 650; }
+.subtitle { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.top-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#status { font-size: 12.5px; color: var(--muted); min-height: 20px; max-width: 420px; overflow-wrap: anywhere; }
+#status[data-error="true"] { color: var(--error); }
+button { min-height: 36px; padding: 7px 14px; font: inherit; font-weight: 550; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+#refresh { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow); min-width: 0; }
+.card-label { font-size: 12px; color: var(--muted); }
+.card-value { font-size: 26px; font-weight: 650; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: anywhere; }
+.card-unit { font-size: 11.5px; color: var(--muted); }
+#period { margin: 0; font-size: 12.5px; color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--muted); letter-spacing: .2px; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+.chip { background: var(--surface-2); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.chip strong { font-weight: 600; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-bottom: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); min-width: 0; }
+.field.grow { flex: 1 1 200px; }
+select, input[type="search"] { min-height: 36px; padding: 6px 10px; font: inherit; font-size: 13.5px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 9px; max-width: 100%; }
+input[type="search"] { width: 100%; }
+select { max-width: 260px; }
+.list-title { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 4px 0 6px; }
+.list-title .muted { font-weight: 400; font-size: 12px; }
+.muted { color: var(--muted); }
+.sessions { list-style: none; margin: 0; padding: 0; }
+.session + .session { border-top: 1px solid var(--line); }
+.session-head { display: flex; width: 100%; align-items: center; gap: 14px; padding: 13px 6px; background: none; border: 0; border-radius: 10px; color: inherit; text-align: left; min-height: 0; font: inherit; }
+.session-head:hover:not(:disabled) { background: var(--surface-2); }
+.session-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.session-title { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.session-sub { font-size: 12.5px; color: var(--muted); }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.session-credit { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
+.session-credit strong { font-size: 17px; font-weight: 650; letter-spacing: -.2px; }
+.session-credit small { font-size: 11px; color: var(--muted); }
+.chevron { flex: none; color: var(--muted); transition: transform .15s ease; font-size: 13px; }
+.session.open .chevron { transform: rotate(90deg); }
+.session-body { padding: 2px 6px 16px; display: flex; flex-direction: column; gap: 10px; }
+.detail-note { margin: 0; font-size: 12.5px; color: var(--muted); }
+.detail-note.error { color: var(--error); }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab { min-height: 32px; padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 550; background: var(--surface-2); border: 1px solid transparent; }
+.tab.active { background: var(--tint); border-color: var(--accent); color: var(--accent); font-weight: 650; }
+.tab-panel { display: flex; flex-direction: column; gap: 10px; }
+.turns { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.turn + .turn { border-top: 1px solid var(--line); }
+.turn-head { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 10px 12px; background: none; border: 0; border-radius: 0; color: inherit; text-align: left; min-height: 0; font: inherit; }
+.turn-head:hover:not(:disabled) { background: var(--surface-2); }
+.turn.open > .turn-head { background: var(--tint); }
+.turn-no { flex: none; min-width: 34px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.turn-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.turn-prompt { font-size: 13px; overflow-wrap: anywhere; }
+.turn-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.turn-credit { flex: none; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.turn-body { padding: 0 12px 12px 46px; display: flex; flex-direction: column; gap: 8px; }
+.records { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.record { padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.record + .record { border-top: 1px solid var(--line); }
+.record-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rec-time { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rec-model { font-size: 12.5px; font-weight: 600; }
+.rec-badge { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--tint); color: var(--accent); font-weight: 600; }
+.rec-credits { margin-left: auto; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rec-tokens { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ghost { align-self: flex-start; }
+.empty { padding: 28px 8px; text-align: center; color: var(--muted); font-size: 13.5px; }
+footer { font-size: 12px; color: var(--muted); text-align: center; padding: 4px 0 8px; }
+@media (max-width: 520px) {
+  .session-head { gap: 10px; padding: 12px 2px; }
+  .session-credit strong { font-size: 15px; }
+  .panel { padding: 14px; }
+  select { max-width: 100%; }
+  .field { flex: 1 1 140px; }
+  .turn-body { padding-left: 12px; }
+  .turn-credit { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div>
+    <h1>Credit 消耗记录</h1>
+    <p class="subtitle">汇总本机 Qoder 对话记录中的 Credit 消耗</p>
+  </div>
+  <div class="top-actions">
+    <span id="status" role="status" aria-live="polite">正在连接…</span>
+    <button id="refresh" type="button" disabled>刷新</button>
+  </div>
+</header>
+
+<section class="cards" aria-label="消耗汇总">
+  <div class="card"><span class="card-label">总消耗</span><output id="total-credits" class="card-value">—</output><span class="card-unit">credits</span></div>
+  <div class="card"><span class="card-label">会话数</span><output id="session-count" class="card-value">—</output></div>
+  <div class="card"><span class="card-label">对话轮次</span><output id="turn-count" class="card-value">—</output></div>
+  <div class="card"><span class="card-label">模型调用</span><output id="call-count" class="card-value">—</output><span class="card-unit">次</span></div>
+  <div class="card"><span class="card-label">上下文压缩</span><output id="compact-credits" class="card-value">—</output><span class="card-unit">credits</span></div>
+</section>
+
+<p id="period"></p>
+
+<section id="models-panel" class="panel" aria-label="按模型拆分" hidden>
+  <h2>按模型</h2>
+  <ul id="models-list" class="chips"></ul>
+</section>
+
+<section class="panel" aria-label="对话列表">
+  <div class="filters">
+    <label class="field"><span>时间范围</span>
+      <select id="range">
+        <option value="all">全部时间</option>
+        <option value="today">今天</option>
+        <option value="7d">近 7 天</option>
+        <option value="30d">近 30 天</option>
+      </select>
+    </label>
+    <label class="field"><span>工作区</span>
+      <select id="workspace"><option value="">全部工作区</option></select>
+    </label>
+    <label class="field grow"><span>搜索</span>
+      <input id="query" type="search" placeholder="标题、工作区或会话 ID" autocomplete="off">
+    </label>
+    <label class="field"><span>排序</span>
+      <select id="sort">
+        <option value="credits">按消耗</option>
+        <option value="recent">最近活动</option>
+        <option value="oldest">最早活动</option>
+      </select>
+    </label>
+  </div>
+  <h2 class="list-title">对话列表 <span id="list-count" class="muted"></span></h2>
+  <ul id="sessions" class="sessions" hidden></ul>
+  <div id="empty" class="empty" hidden></div>
+</section>
+
+<footer>数据来自本机 Qoder 会话记录（只读），刷新时自动读取有变化的会话文件</footer>
+</main>
+<script>/* APP_SCRIPT */</script>
+</body>
+</html>
