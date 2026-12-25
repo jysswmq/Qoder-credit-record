@@ -87,4 +87,4 @@ npm run check
 
 ## 许可
 
-仓库暂未附带 LICENSE 文件，欢迎按需补充。
+MIT License，详见 [LICENSE](LICENSE)。
