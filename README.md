@@ -20,7 +20,13 @@
 
 ## 下载与安装
 
-最新发布包 **credit-tracker-0.2.0.zip**：[直接下载](https://github.com/jysswmq/Qoder-credit-record/raw/main/releases/credit-tracker-0.2.0.zip)，对应标签 [v0.2.0](https://github.com/jysswmq/Qoder-credit-record/tags)。安装包入库在 `releases/`，ZIP 根目录直接包含 `.qoder-plugin/plugin.json` 与 `.mcp.json`，可被 Qoder 直接识别。
+最新发布包 **credit-tracker-0.2.0.zip**（35 KB，SHA-256 `8a2b66dfe3e0a1906230d9aca1f432f06002688823b49b2dbf094bfa19e2503d`）：
+
+- Release 资产（推荐）：https://github.com/jysswmq/Qoder-credit-record/releases/latest/download/credit-tracker-0.2.0.zip
+- Release 页面：https://github.com/jysswmq/Qoder-credit-record/releases/tag/v0.2.0
+- 仓库内副本（备用）：https://github.com/jysswmq/Qoder-credit-record/raw/main/releases/credit-tracker-0.2.0.zip
+
+安装包根目录直接包含 `.qoder-plugin/plugin.json` 与 `.mcp.json`，可被 Qoder 直接识别。
 
 1. 下载上面的 ZIP（或按「自行打包」从源码打包）。
 2. 在 Qoder 的 **Extensions** 中导入本地插件 ZIP 并启用。
