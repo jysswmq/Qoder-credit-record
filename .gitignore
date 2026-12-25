@@ -4,8 +4,9 @@ dist/
 coverage/
 *.tgz
 
-# 插件安装包（按需现场打包，不入库）
+# 插件安装包：仅 releases/ 下的发布包入库，其余现场打包不入库
 *.zip
+!releases/*.zip
 
 # 日志与临时文件
 *.log

@@ -18,19 +18,22 @@
 - **逐轮下钻**：点击任一对话，默认「按轮次」列出每轮的用户提示摘要、起止时间、消耗与调用次数；点某轮展开该轮的逐条计费记录，可切到「逐条调用」分页浏览整个会话。
 - **对话内查询**：直接问 Agent“这个对话消耗了多少 credit”“最近 7 天哪个对话最耗 credit”“这个会话最贵的一轮是哪轮”，或用 `/credit-usage` Skill。
 
-## 安装
+## 下载与安装
 
-1. 打包源码为 ZIP（ZIP 根目录需直接包含 `.qoder-plugin/plugin.json` 与 `.mcp.json`）：
+最新发布包 **credit-tracker-0.2.0.zip**：[直接下载](https://github.com/jysswmq/Qoder-credit-record/raw/main/releases/credit-tracker-0.2.0.zip)，对应标签 [v0.2.0](https://github.com/jysswmq/Qoder-credit-record/tags)。安装包入库在 `releases/`，ZIP 根目录直接包含 `.qoder-plugin/plugin.json` 与 `.mcp.json`，可被 Qoder 直接识别。
 
-   ```sh
-   zip -r ../credit-tracker-0.2.0.zip .qoder-plugin .mcp.json package.json README.md \
-     server.mjs usage-store.mjs app.html app.js skills test
-   ```
-
+1. 下载上面的 ZIP（或按「自行打包」从源码打包）。
 2. 在 Qoder 的 **Extensions** 中导入本地插件 ZIP 并启用。
 3. 重载插件或重启 Qoder，使 MCP 服务器与入口生效。
 
 无需 `npm install`、无需构建：MCP 服务器使用 Qoder 内置 Node.js 运行时（`.mcp.json` 中的 `${QODER_NODE_RUNTIME}`），也没有第三方依赖。
+
+### 自行打包
+
+```sh
+zip -r ../credit-tracker-0.2.0.zip .qoder-plugin .mcp.json package.json README.md \
+  LICENSE server.mjs usage-store.mjs app.html app.js skills test
+```
 
 ## 组件
 
